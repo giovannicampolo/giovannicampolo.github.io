@@ -61,7 +61,12 @@
     .sparkle.one { top: 24%; left: 15%; }
     .sparkle.two { bottom: 24%; right: 13%; }
     .sparkle.three { top: 23%; right: 10%; font-size: .7rem; }
+    .sparkle { animation: twinkle 5s ease-in-out infinite; }
+    .sparkle.two { animation-delay: -2s; }
+    .sparkle.three { animation-delay: -3.5s; }
     .calendar { padding-block: 31px 40px; }
+    .calendar-heading { display: flex; align-items: center; gap: 12px; }
+    .reindeer { width: 48px; height: 48px; flex: none; transform-origin: 50% 85%; animation: reindeer-nod 12s ease-in-out infinite; }
     .cal-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     h2 { margin: 0; font-size: clamp(1.55rem, 3vw, 2rem); line-height: 1.12; letter-spacing: -.05em; }
     .cal-meta { color: var(--dark-gray); font-size: .88rem; margin: 13px 0 15px; }
@@ -82,7 +87,23 @@
       border: 1px solid var(--category-border); border-radius: 15px; background: var(--category);
       text-align: left; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
     }
-    .tile:hover { transform: translateY(-2px); box-shadow: 0 5px 13px #632d161f; border-color: #a95731; }
+    @media (hover: hover) {
+      .tile:hover { transform: translateY(-3px); box-shadow: 0 7px 16px #632d161f; border-color: #a95731; }
+    }
+    .tile:active { transform: scale(.98); }
+    .tile.is-opening { position: relative; z-index: 2; animation: door-open .9s cubic-bezier(.2, .8, .2, 1) both; }
+    .tile.is-opening::after {
+      content: "✦  ✧  ✦"; position: absolute; top: 50%; left: 50%; z-index: 1;
+      color: #a95731; font-size: clamp(1.3rem, 3vw, 2rem); line-height: 1;
+      white-space: nowrap; pointer-events: none;
+      animation: door-sparkles .9s ease-out both;
+    }
+    .tile[data-opening-effect="elf"].is-opening { animation-name: elf-rip; }
+    .tile[data-opening-effect="elf"].is-opening::after { content: "🧝"; animation-name: elf-pull; }
+    .tile[data-opening-effect="tree"].is-opening { animation-name: tree-door; }
+    .tile[data-opening-effect="tree"].is-opening::after { content: "🎄"; animation-name: tree-fall; }
+    .tile[data-opening-effect="snow"].is-opening { animation-name: snow-door; }
+    .tile[data-opening-effect="snow"].is-opening::after { content: "❄  ❄  ❄"; animation-name: snow-settle; }
     .tile[data-today="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
     .tile[data-type="finale"] { color: #fff9ed; }
     .tile[data-type="finale"][data-today="true"] { box-shadow: inset 0 0 0 2px var(--orange); }
@@ -103,8 +124,9 @@
       padding: 0; border: 1px solid var(--border); border-radius: 20px;
       color: var(--ink); background: var(--paper); overflow: hidden; box-shadow: 0 25px 100px #2c150b55;
     }
-    dialog[open] { display: flex; flex-direction: column; }
+    dialog[open] { display: flex; flex-direction: column; animation: detail-enter .24s ease-out; }
     dialog::backdrop { background: #381d12cf; }
+    dialog[open]::backdrop { animation: backdrop-enter .24s ease-out; }
     .detail-head { flex: none; background: var(--category); padding: 15px 23px 20px; }
     .detail-head[data-type="finale"] { color: #fff9ed; }
     .detail-head[data-type="finale"] .detail-date { color: #fff9ed; }
@@ -147,6 +169,74 @@
     .detail-links .link-note { margin: 5px 0 0; color: var(--dark-gray); font-size: .86rem; }
     .sources { padding-left: 19px; margin: 9px 0 0; font-size: .86rem; }
     .sources a { color: var(--ink); text-underline-offset: 2px; }
+    @keyframes twinkle {
+      0%, 100% { opacity: .7; transform: scale(.9); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+    @keyframes reindeer-nod {
+      0%, 85%, 100% { transform: rotate(0); }
+      89% { transform: rotate(-7deg); }
+      93% { transform: rotate(5deg); }
+      97% { transform: rotate(-3deg); }
+    }
+    @keyframes detail-enter {
+      from { opacity: 0; transform: translateY(10px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes backdrop-enter {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes door-open {
+      0% { transform: perspective(700px) rotateY(0) scale(1); }
+      38% { transform: perspective(700px) rotateY(88deg) scale(1.06); }
+      100% { transform: perspective(700px) rotateY(360deg) scale(1.04); }
+    }
+    @keyframes door-sparkles {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(-35deg); }
+      24% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8) rotate(35deg); }
+    }
+    @keyframes elf-rip {
+      0% { transform: perspective(700px) rotateY(0) scale(1); }
+      22% { transform: perspective(700px) rotate(-3deg) translateX(-3px); }
+      44% { transform: perspective(700px) rotate(4deg) translateX(3px); }
+      62% { transform: perspective(700px) rotate(-2deg) translateX(-2px); }
+      82% { transform: perspective(700px) rotateY(88deg) scale(1.06); }
+      100% { transform: perspective(700px) rotateY(360deg) scale(1.04); }
+    }
+    @keyframes elf-pull {
+      0% { opacity: 0; transform: translate(-150%, 45%) rotate(-18deg) scale(.7); }
+      20% { opacity: 1; }
+      58% { opacity: 1; transform: translate(-45%, -35%) rotate(8deg) scale(1.1); }
+      100% { opacity: 0; transform: translate(120%, -100%) rotate(25deg) scale(.65); }
+    }
+    @keyframes tree-door {
+      0% { transform: perspective(700px) rotateY(0) scale(1); }
+      20% { transform: perspective(700px) rotate(2deg) translateY(-2px); }
+      42% { transform: perspective(700px) rotate(-3deg) translateY(2px); }
+      62% { transform: perspective(700px) rotate(7deg) translateY(8px) scale(1.03); }
+      82% { transform: perspective(700px) rotateY(88deg) scale(1.06); }
+      100% { transform: perspective(700px) rotateY(360deg) scale(1.04); }
+    }
+    @keyframes tree-fall {
+      0% { opacity: 0; transform: translate(-50%, -180%) rotate(-12deg) scale(.7); }
+      18% { opacity: 1; }
+      52% { opacity: 1; transform: translate(-50%, -50%) rotate(0) scale(1.15); }
+      100% { opacity: 0; transform: translate(35%, 60%) rotate(82deg) scale(.75); }
+    }
+    @keyframes snow-door {
+      0% { transform: perspective(700px) rotateY(0) scale(1); background-color: var(--category); }
+      54% { transform: perspective(700px) translateY(4px) scale(1.03); background-color: #fff; }
+      82% { transform: perspective(700px) rotateY(88deg) scale(1.06); background-color: #fff; }
+      100% { transform: perspective(700px) rotateY(360deg) scale(1.04); background-color: var(--category); }
+    }
+    @keyframes snow-settle {
+      0% { opacity: 0; transform: translate(-50%, -150%) scale(.65); }
+      24% { opacity: 1; }
+      68% { opacity: 1; transform: translate(-50%, 5%) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, 45%) scale(1.25); }
+    }
     @media (max-width: 720px) {
       .shell { width: calc(100% - 34px); }
       .hero { min-height: 228px; }
@@ -171,8 +261,9 @@
       .detail-head, .detail-body { padding-inline: 15px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition: none !important; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
+    #detail-body { white-space: pre-line; }
   </style>
 </head>
 <body>
@@ -201,7 +292,20 @@
     </section>
 
     <section class="calendar" aria-labelledby="cal-title">
-      <h2 id="cal-title">Le 25 caselle</h2>
+      <div class="calendar-heading">
+        <h2 id="cal-title">Le 25 caselle</h2>
+        <svg class="reindeer" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="#763316" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 25 15 18V8m0 7-6-4m6 7 6-5M43 25l6-7V8m0 7 6-4m-6 7-6-5"/>
+          </g>
+          <path d="M19 30c-7-7-12-5-11 0 1 4 5 6 10 5m27-5c7-7 12-5 11 0-1 4-5 6-10 5" fill="#d39061"/>
+          <ellipse cx="32" cy="39" rx="17" ry="19" fill="#b96b3d"/>
+          <ellipse cx="32" cy="47" rx="11" ry="8" fill="#f6d2ac"/>
+          <circle cx="26" cy="36" r="2" fill="#372019"/><circle cx="38" cy="36" r="2" fill="#372019"/>
+          <circle cx="32" cy="44" r="4" fill="#a9382b"/>
+          <path d="M29 51q3 2 6 0" fill="none" stroke="#763316" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
       <div class="cal-meta">
         <p id="schedule" aria-live="polite"></p>
         <div class="progress">
@@ -246,11 +350,12 @@
       progetto: { label: "Dai nostri progetti", icon: "briefcase" },
       mondo: { label: "Dal mondo AI", icon: "globe" },
       quiz: { label: "Quiz", icon: "question" },
-      provatu: { label: "Prova tu, 5 minuti", icon: "timer" },
-      squadra: { label: "Dietro le quinte / Squadra", icon: "people" },
+      provatu: { label: "Prova tu", icon: "timer" },
+      squadra: { label: "Dietro le quinte", icon: "people" },
       weekend: { label: "Weekend leggero", icon: "cup" },
       finale: { label: "Buon Natale", icon: "gift" }
     };
+    const openingEffects = ["sparkle", "elf", "tree", "snow"];
     const iconPaths = {
       bulb: '<path d="M9 18h6m-5 4h4M8 15.5a6 6 0 1 1 8 0l-1 2.5H9z"/>',
       briefcase: '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12l9 3 9-3m-9 1v3"/>',
@@ -265,234 +370,293 @@
     };
 
     const stories = [
+  {
+    "type": "pillola",
+    "title": "Sicuro come uno che sta inventando",
+    "body": "Benvenuti in AIvvento! Partiamo da un classico. Copilot cita una procedura con titolo, anno e pagina. Sembra tutto perfetto. Poi cerchi il documento e scopri che non esiste.",
+    "term": "Allucinazione",
+    "explanation": "Il modello scrive il testo più plausibile, non per forza quello vero. Se le fonti non bastano, può riempire il vuoto con un dettaglio inventato. E lo fa con il solito tono sicuro.",
+    "takeaway": "Chiedi di usare solo fonti affidabili e di dirti quando non trova nulla. Prima di girare una risposta al cliente, apri la fonte citata."
+  },
+  {
+    "type": "progetto",
+    "title": "Martedì? Facciamo giovedì.",
+    "body": "Nel voicebot per gli appuntamenti di un operatore di rete, il cliente cambia idea mentre parla: «martedì… anzi, giovedì». A volte c’è anche rumore di fondo. Il bot deve tenere l’ultima scelta e chiedere all’agenda gli orari aggiornati.",
+    "term": "Chiamata a uno strumento (tool calling)",
+    "explanation": "Il modello non prenota da solo: chiede al sistema di leggere l’agenda o di registrare l’appuntamento. Il bot dice «confermato» solo quando l’agenda risponde che è andato tutto bene.",
+    "takeaway": "Prova a cambiare giorno a metà frase, con un po’ di rumore. Il bot deve chiarire il giorno giusto e confermare solo dopo la risposta dell’agenda."
+  },
+  {
+    "type": "quiz",
+    "title": "Il mistero del part number",
+    "body": "Nel PDF di un ordine il codice articolo non si legge. Quantità e indirizzo invece sono chiari. Cosa fai prima di mandare l’ordine a SAP?",
+    "options": [
+      "Completo il codice con quello più probabile",
+      "Segnalo la riga a chi può verificarla",
+      "Invio tutto e aspetto un errore di SAP"
+    ],
+    "correct": 1,
+    "why": [
+      "Un codice «probabile» può essere quello di un altro articolo. E SAP lo accetterebbe.",
+      "",
+      "SAP può accettare un codice valido ma sbagliato. L’errore non arriverebbe mai."
+    ],
+    "term": "Supervisione umana (human-in-the-loop)",
+    "explanation": "Una persona interviene in un punto preciso del flusso. Qui controlla il dato dubbio e dà il via libera all’invio.",
+    "takeaway": "Mostra a chi controlla il ritaglio del PDF e il valore letto. Così corregge la riga senza riaprire tutto l’ordine."
+  },
+  {
+    "type": "squadra",
+    "title": "Un anno fa, al tavolo con i clienti",
+    "body": "Un anno fa, il 4 dicembre 2025, la terza edizione di Building Agents Together: clienti e colleghi al tavolo a costruire agenti in una giornata. In tre edizioni più di dieci squadre hanno lavorato su casi reali. E alla seconda edizione ha vinto il team di Carmelo e Mariano. 🏆",
+    "term": "Prototipare insieme al cliente",
+    "explanation": "Giornate così ci fanno capire quanto valore possiamo portare ai clienti. In poche ore un’idea diventa un agente che si può provare. E il cliente vede subito di cosa stiamo parlando.",
+    "takeaway": "Non serve aspettare il prossimo evento. Hai mezza idea per un cliente? Proponila al tuo team di lavoro e andate a mostrarla."
+  },
+  {
+    "type": "weekend",
+    "title": "L’AI si ricorda proprio tutto?",
+    "body": "Mito o realtà? «Se gliel’ho scritto in una chat, Copilot se lo ricorda anche nella prossima.» Provate a chiedergli dove avete messo le luci dell’albero. 🎄",
+    "term": "Contesto e memoria",
+    "explanation": "Mito, almeno in parte. Il modello risponde con le informazioni che ha in quella conversazione. Se ricorda qualcosa delle chat precedenti dipende dal prodotto e dalle impostazioni.",
+    "takeaway": "Se un’informazione conta, riscrivila nella richiesta. E chiedi sempre da dove arriva la risposta."
+  },
+  {
+    "type": "weekend",
+    "title": "CTRL+AGENTS, dal divano",
+    "body": "Domenica leggera: due reel di CTRL+AGENTS, la nostra serie social sugli agenti AI. Il primo episodio è un’introduzione a Copilot Studio. Il secondo è appena uscito. Sono brevi: si guardano in un attimo.",
+    "term": "AI agentica",
+    "explanation": "Un agente non segue un copione fisso. Capisce l’obiettivo, decide i passi e usa gli strumenti che gli diamo, come un CRM o un’agenda.",
+    "takeaway": "Guardali e condividili con un cliente o un collega. Un like e una condivisione aiutano più di quanto pensi.",
+    "link": {
+      "label": "Guarda l’episodio 1",
+      "url": "https://www.youtube.com/shorts/VC_fOSoQIl4"
+    },
+    "sources": [
       {
-        type: "pillola", title: "Sicuro come uno che sta inventando",
-        body: "Benvenuti in AIvvento. Apriamo con un classico: Copilot cita una procedura con titolo, anno e pagina. Il documento è impeccabile, finché provi a trovarlo.",
-        term: "Allucinazione",
-        explanation: "Un modello può presentare come attendibile un’informazione falsa o priva di riscontro. Genera una continuazione plausibile del testo, anche quando le fonti disponibili non bastano. Il tono sicuro dice poco sulla correttezza.",
-        takeaway: "Limita la risposta a fonti affidabili, chiedi di segnalare cosa non trova e apri il passaggio citato prima di inoltrare la risposta al cliente."
-      },
-      {
-        type: "progetto", title: "Martedì? Facciamo giovedì.",
-        body: "Nel voicebot per gli appuntamenti di un operatore di rete, il cliente può cambiare giorno mentre parla e il rumore può coprire una parte della frase. Abbiamo imparato a riprendere la scelta dall’ultimo dato certo e a recuperare gli orari aggiornati.",
-        term: "Chiamata a uno strumento (tool calling)",
-        explanation: "Il modello chiede al sistema di consultare l’agenda o registrare l’appuntamento. L’agente dice «confermato» solo dopo un esito positivo. Se la risposta si perde, riusare la stessa chiave di idempotenza, quando l’agenda la supporta, evita di duplicare la prenotazione.",
-        takeaway: "Prova una correzione con rumore di fondo e un errore dopo il «sì». Verifica che il bot chiarisca il giorno e confermi solo dopo l’esito dell’agenda."
-      },
-      {
-        type: "quiz", title: "Il mistero del part number",
-        body: "Nel PDF di un ordine il codice articolo (part number) è illeggibile. Quantità e indirizzo sono chiari. Che cosa fai prima di inviare l’ordine a SAP?",
-        options: ["Completo il codice con quello più probabile", "Segnalo la riga a chi può verificarla", "Invio tutto e aspetto un errore di SAP"],
-        correct: 1,
-        why: ["Un codice plausibile può appartenere a un articolo diverso e superare i controlli di formato.", "", "SAP può accettare un codice valido ma diverso da quello ordinato."],
-        term: "Supervisione umana (human-in-the-loop)",
-        explanation: "La persona interviene in un punto definito del flusso. Qui controlla il dato dubbio e autorizza il passaggio a SAP una volta risolta l’eccezione.",
-        takeaway: "Mostra ritaglio del PDF, valore estratto e possibili corrispondenze. Chi valida deve poter correggere la riga senza riaprire l’intero ordine."
-      },
-      {
-        type: "squadra", title: "Tre squadre, tre agenti, un giorno",
-        body: "Al nostro hackathon tre squadre hanno costruito tre agenti in una giornata. Vederli all’opera ha reso concrete le domande da portare al giro successivo. Quali dati servono? Che cosa può fare l’agente? Chi gli passa il lavoro?",
-        term: "Prototipo di processo",
-        explanation: "Provare un tratto del processo con chi lo conosce aiuta a scoprire prima i vincoli. Una sola eccezione ben scelta può chiarire quali informazioni, strumenti o conferme mancano.",
-        takeaway: "Al prossimo laboratorio porta un caso normale e uno che manda in crisi il flusso. Il secondo vale spesso più di un’altra slide."
-      },
-      {
-        type: "weekend", title: "L’AI si ricorda proprio tutto?",
-        body: "Mito o realtà? «Se l’ho scritto in una chat, Copilot se lo ricorderà anche alla prossima.» Provate a chiedergli dove avete messo le luci dell’albero.",
-        term: "Contesto e memoria",
-        explanation: "Mito. Il modello risponde in base alle informazioni fornite per quella richiesta. L’accesso a conversazioni precedenti o a ricordi salvati dipende dal prodotto, dalle impostazioni e dalle fonti a cui è collegato.",
-        takeaway: "Su una decisione importante, chiedi da quale documento o conversazione viene. Se serve, riporta nella richiesta l’informazione da usare."
-      },
-      {
-        type: "weekend", title: "Un agente in cuffia",
-        body: "Per una passeggiata di domenica, c’è «Il futuro degli agenti autonomi: l’evoluzione del Man In The Loop», episodio 26 di Be the Clash, il podcast di Cluster Reply. È uscito a febbraio 2026.",
-        term: "Autonomia e supervisione",
-        explanation: "L’episodio discute come ripartire il lavoro tra persone e agenti. Una domanda da tenere in cuffia: quando conviene lasciare agire il sistema e quando serve una decisione umana?",
-        takeaway: "Ripensa a un processo che conosci e scegli l’unico passaggio in cui lasceresti più autonomia all’agente.",
-        link: { label: "Apri Be the Clash", url: "https://www.reply.com/cluster-reply-italy/it/be-the-clash-podcast" }
-      },
-      {
-        type: "progetto", title: "Gliel’ho appena spiegato",
-        body: "Nel voicebot di una telco, il cliente aveva già spiegato il problema prima di chiedere un operatore. In uscita, il ricontatto poteva passare a tentativi successivi gestiti solo da persone. In entrata, andava gestito durante la chiamata. Portare con sé il contesto ha reso utile il passaggio in entrambi i percorsi.",
-        term: "Passaggio con contesto (Smart Handover)",
-        explanation: "Al cambio di interlocutore, chi prende in carico riceve il motivo della chiamata, le verifiche già fatte e il punto in cui ripartire. Nei due percorsi cambiano i tempi e la modalità di presa in carico.",
-        takeaway: "Fai una prova lato operatore. Dal contesto di passaggio riesci a capire, a colpo d’occhio, cosa è già stato chiesto e che cosa manca?"
-      },
-      {
-        type: "provatu", title: "Una mail, tre colonne",
-        body: "Compito da festivo, cinque minuti. Prendi una mail lunga e recente che puoi usare in Copilot. Cerca un thread in cui una decisione è sepolta tra risposte e saluti.",
-        term: "Output strutturato",
-        explanation: "Campi espliciti come decisione, responsabile e scadenza rendono il risultato più facile da confrontare con la fonte. Se un dato manca, una dicitura coerente lascia visibile il vuoto.",
-        takeaway: "Scrivi «Una riga per decisione, colonne decisione, responsabile e scadenza. Scrivi da confermare se un dato manca». Verifica una riga contro la mail."
-      },
-      {
-        type: "mondo", title: "Conversazioni sotto prova",
-        body: "Oggi, 9 dicembre 2026, alla Reply House di Torino Cluster Reply presenta Customer Conversation Harness e Contact Center Intelligence all’incontro «Customer Conversations in the AI Era». La partecipazione è su invito.",
-        term: "Customer Conversation Harness",
-        explanation: "È la struttura di Copilot Studio per agenti rivolti ai clienti su voce e chat. Microsoft documenta anche valutazioni su serie di domande o dialoghi di test. Ripetere i casi aiuta a trovare gli errori e misurare l’effetto delle correzioni.",
-        takeaway: "Porta in prova un dialogo completo, dalla richiesta al passaggio a un operatore. Annota dove l’agente perde il contesto.",
-        link: { label: "Apri la pagina dell’evento", url: "https://www.reply.com/cluster-reply-italy/it/customer-conversations-in-the-ai-era-event" },
-        sources: [
-          { label: "Microsoft Learn · Customer Conversation Harness", url: "https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview-customer-conversation" },
-          { label: "Microsoft Learn · Valutare un agente", url: "https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/analytics-agent-evaluation-customer-conversation" }
-        ]
-      },
-      {
-        type: "pillola", title: "L’esame a libro aperto",
-        body: "Il cliente chiede quale policy applicare. Nell’archivio ci sono la versione attuale, una scaduta e una in bozza. Dare al modello il capitolo sbagliato è un ottimo modo per ottenere una risposta impeccabile sulla policy di ieri.",
-        term: "Generazione con recupero di fonti (RAG) e metadati",
-        explanation: "La RAG recupera i passaggi pertinenti prima di generare la risposta. I metadati, come stato, versione e data di validità, permettono di filtrare le fonti affinché la ricerca parta dai documenti applicabili.",
-        takeaway: "Metti in prova due versioni della stessa policy. Se il modello riceve quella scaduta, correggi filtri e metadati prima di riscrivere le istruzioni."
-      },
-      {
-        type: "provatu", title: "Il prompt «fai tu»",
-        body: "Fai un test in pausa caffè. Chiedi a Copilot «Scrivi un aggiornamento di progetto». Poi riprova con gli stessi fatti, aggiungendo destinatario, formato e decisione da ottenere.",
-        term: "Progettazione delle istruzioni (prompt engineering)",
-        explanation: "Le istruzioni definiscono il compito e i vincoli. Dare destinatario, fatti di partenza e formato chiarisce che cosa si intende per «aggiornamento» e riduce il lavoro di revisione.",
-        takeaway: "Secondo giro: «Scrivi a chi decide. Usa questi tre fatti, stai in cinque righe e chiedi di scegliere tra A e B». Conta le modifiche che faresti."
-      },
-      {
-        type: "weekend", title: "Chi parla dalla nave?",
-        body: "Quiz da divano. Come si chiama il computer di bordo che parla con l’equipaggio in «2001: Odissea nello spazio», il film di Stanley Kubrick del 1968?",
-        options: ["HAL 9000", "R2-D2", "Skynet"],
-        correct: 0,
-        why: ["", "R2-D2 è un droide di «Star Wars».", "Skynet appartiene alla saga «Terminator»."],
-        term: "Interfaccia vocale",
-        explanation: "HAL 9000 parla con l’equipaggio con voce naturale. Il film mette in scena una domanda ancora attuale: quanto ci fidiamo di un sistema che parla con disinvoltura?",
-        takeaway: "Riguarda una scena e osserva quanta fiducia comunica la voce prima ancora di ascoltare il contenuto.",
-        link: { label: "Apri la scheda del film al BFI", url: "https://www.bfi.org.uk/film/cefccdb2-b558-5623-9c17-72b4be7bd4c1/2001-a-space-odyssey" },
-        sources: [
-          { label: "Star Wars · R2-D2", url: "https://www.starwars.com/databank/r2-d2/" },
-          { label: "BFI · The Terminator", url: "https://www.bfi.org.uk/lists/10-great-films-set-2020s" }
-        ]
-      },
-      {
-        type: "weekend", title: "ELIZA aveva già capito tutto?",
-        body: "Nel 1966 Joseph Weizenbaum descrive ELIZA, sviluppato al MIT e ricordato come il primo chatbot. Una delle sue simulazioni restituiva all’utente domande a partire dalle parole che aveva appena scritto.",
-        term: "Effetto ELIZA",
-        explanation: "È la tendenza ad attribuire comprensione o intenzioni a un sistema perché il dialogo sembra umano. ELIZA usava schemi di testo per costruire le risposte.",
-        takeaway: "Quando una demo sembra empatica, prova anche una situazione in cui l’agente deve chiarire un dubbio concreto. La cordialità da sola racconta poco.",
-        link: { label: "La storia di ELIZA", url: "https://www.weizenbaum-institut.de/w-100/exhibition-eliza/" }
-      },
-      {
-        type: "progetto", title: "Il ticket dice «non va»",
-        body: "In un chatbot di assistenza per un costruttore di macchine, «non va» poteva indicare guasti molto diversi. Quando mancavano elementi per orientare la diagnosi, la lezione è stata chiedere i dettagli essenziali e passarli al tecnico se il caso richiedeva ancora un intervento.",
-        term: "Criteri di escalation",
-        explanation: "Sono le condizioni che fanno intervenire una persona. In assistenza conviene definire quali dati raccogliere, quali problemi inoltrare subito e quando smettere di insistere con altre domande.",
-        takeaway: "Prova un caso con modello della macchina sconosciuto e descrizione ambigua. Il tecnico deve ricevere cosa sa il bot e quali dati restano da chiarire."
-      },
-      {
-        type: "mondo", title: "AI sul contact center che hai già",
-        body: "Durante Ignite, il 18 novembre 2026, Microsoft ha annunciato la disponibilità generale di Contact Center Intelligence. Per oggi, 15 dicembre, l’appuntamento della Partner Tech Community sul tema è [DA VERIFICARE].",
-        term: "Contact Center Intelligence (CCI)",
-        explanation: "CCI porta funzionalità AI di Microsoft su piattaforme contact center di terzi supportate. La documentazione di novembre indica Genesys Cloud e un connettore universale e descrive strumenti per qualità e analisi operativa.",
-        takeaway: "Prima della demo con un cliente, controlla quali canali, passaggi a operatore e integrazioni sono supportati sulla piattaforma che usa.",
-        link: { label: "Leggi l’annuncio Microsoft", url: "https://www.microsoft.com/en-us/dynamics-365/blog/it-professional/2026/11/18/microsoft-contact-center-intelligence-now-generally-available-transform-customer-interactions/" },
-        sources: [
-          { label: "Microsoft Learn · Novità di novembre", url: "https://learn.microsoft.com/en-us/contact-center-intelligence/implement/whats-new-contact-center-intelligence" }
-        ]
-      },
-      {
-        type: "pillola", title: "Un agente con le chiavi giuste",
-        body: "«Può consultare il CRM» e «può cambiare lo stato di un reclamo» suonano simili in una demo. Per chi governa il processo, sono due autorizzazioni molto diverse.",
-        term: "Minimo privilegio e governo degli agenti",
-        explanation: "Dai all’agente i soli permessi necessari. Distingui consultazione, scrittura e azioni che richiedono conferma. Microsoft Agent 365 è un esempio di servizio per governare e gestire gli agenti in modo centralizzato.",
-        takeaway: "Prendi uno strumento dell’agente e annota cosa legge, cosa modifica e chi può autorizzarlo. Poi prova il caso con permessi insufficienti.",
-        link: { label: "Microsoft Learn · Agent 365", url: "https://learn.microsoft.com/en-us/office365/servicedescriptions/microsoft-agent-365/microsoft-agent-365" }
-      },
-      {
-        type: "squadra", title: "Crescere facendo",
-        body: "Come facciamo crescere le competenze AI nel Cluster DCX? Due filoni da raccontare: il programma di certificazione FDE e il Pillar Internal AI. Contenuti del percorso e modalità di partecipazione [DA VERIFICARE].",
-        term: "Forward Deployed Engineer (FDE)",
-        explanation: "Un FDE lavora a stretto contatto con chi usa la soluzione. Tiene insieme comprensione del processo, prototipazione e realizzazione tecnica, dall’ipotesi iniziale alla prova sul campo.",
-        takeaway: "Pensa a una pratica imparata in un progetto AI e a come farla provare a un collega in mezz’ora, con un caso concreto."
-      },
-      {
-        type: "quiz", title: "Il KPI prima dei panettoni",
-        body: "Un agente suggerisce articoli agli operatori del contact center. Il cliente chiede se fa davvero risparmiare tempo. Quale indicatore porti al prossimo incontro?",
-        options: ["Lunghezza media dei suggerimenti", "Numero di suggerimenti al giorno", "Tempo per trovare un articolo pertinente"],
-        correct: 2,
-        why: ["La lunghezza misura il testo e varia anche quando il lavoro dell’operatore resta uguale.", "Il volume indica quanto viene usata la funzione, ma non quanto riduce la ricerca.", ""],
-        term: "Indicatore di processo (KPI)",
-        explanation: "Un indicatore di processo misura un risultato operativo. Qui il tempo tra il bisogno dell’operatore e l’arrivo di un articolo pertinente collega il suggerimento a un’attività reale.",
-        takeaway: "Confronta prima e dopo su richieste simili e chiedi agli operatori di validare la pertinenza. Conta anche i casi in cui la ricerca riparte a mano."
-      },
-      {
-        type: "weekend", title: "Il modello più grande vince?",
-        body: "Mito o realtà? «Per classificare gli stessi cinque motivi di contatto serve sempre il modello più grande». Nel dubbio, invitateli entrambi al provino.",
-        term: "Scelta del modello",
-        explanation: "Mito. Su un compito circoscritto conta come il modello si comporta sui vostri esempi, con i vincoli del progetto. Qualità, tempi e costi possono portare a scelte diverse.",
-        takeaway: "Fai provare due modelli sugli stessi casi, incluse le richieste ambigue. Decidi prima quale errore sarebbe più costoso per il cliente."
-      },
-      {
-        type: "weekend", title: "Cartoline dal Cluster DCX",
-        body: "Un momento del 2026 da ricordare e condividere con il team. Quale esperienza vorresti ritrovare nell’album dell’anno prossimo?",
-        term: "Condivisione delle pratiche",
-        explanation: "Una demo o una conversazione tra colleghi lascia una traccia utile quando annotiamo il problema, cosa abbiamo provato e cosa vale la pena ripetere.",
-        takeaway: "Scegli un momento e scrivi una didascalia che dica anche cosa ti ha insegnato.",
-        photos: [
-          { label: "AI Tour di Milano · CityOval", url: "" }
-        ]
-      },
-      {
-        type: "progetto", title: "La migrazione ha sempre quel campo",
-        body: "Nel lavoro sulla piattaforma di migrazione verso Dynamics 365, campi con nomi quasi identici nascondevano regole diverse. L’AI ci ha dato una prima lista di corrispondenze da rivedere. Verificare valori e processi ha aiutato a distinguere i casi simili solo sulla carta.",
-        term: "Mappatura dei campi (schema mapping)",
-        explanation: "La mappatura lega i campi di origine a quelli di destinazione e descrive trasformazioni, valori ammessi ed eccezioni. Una proposta dell’AI diventa una regola di migrazione dopo la verifica.",
-        takeaway: "Prendi il campo che tutti chiamano «quello speciale». Valida la proposta con chi lo usa e controlla almeno un valore al confine."
-      },
-      {
-        type: "pillola", title: "Stessa domanda, stessa prova",
-        body: "Cambi il prompt e l’agente risponde meglio al caso della demo. Fagli ripetere il giro quando la richiesta è ambigua o quando manca il documento di riferimento. Lì si vede se la modifica regge.",
-        term: "Set di valutazione (eval set) e non determinismo",
-        explanation: "Un set di valutazione raccoglie casi con esiti attesi. Il non determinismo spiega perché richieste uguali possono produrre risposte diverse. Ripetere la prova aiuta a distinguere una variazione di stile da un errore sul dato o sull’azione.",
-        takeaway: "Per ogni revisione, riesegui i casi principali più volte. Valuta dato, fonte, eventuale azione e gestione delle eccezioni."
-      },
-      {
-        type: "mondo", title: "Due date per il 2027",
-        body: "Due tappe milanesi da segnare. Microsoft indica il 18 febbraio 2027 per la tappa di Milano del Frontier Tour. L’organizzatore di AI Week indica il 25 e 26 maggio 2027 a Fiera Milano Rho.",
-        term: "Dal programma al caso d’uso",
-        explanation: "Le pagine ufficiali pubblicano il calendario degli eventi. Partire da un problema cliente aiuta a scegliere quali sessioni e dimostrazioni seguire quando il programma è disponibile.",
-        takeaway: "Scrivi una domanda da portare all’evento. Per esempio: «Come misuro il passaggio a un operatore quando il bot ha già fatto metà del lavoro?»",
-        link: { label: "Apri il calendario di AI Week", url: "https://www.aiweek.it/" },
-        sources: [
-          { label: "Microsoft · Frontier Tour", url: "https://frontiertour.microsoft.com/flow/microsoft/tour/globallanding/page/globalhome" }
-        ]
-      },
-      {
-        type: "quiz", title: "La Vigilia in tre domande",
-        body: "Prima del panettone, tre casi presi dall’AIvvento. Che cosa faresti tra una fonte dubbia, un passaggio a operatore e un agente da rimettere alla prova?",
-        question: "1. L’agente cita la policy scaduta. Da dove parti?",
-        options: ["Dai metadati delle fonti", "Dal tono della risposta", "Dalla lunghezza del prompt"],
-        correct: 0,
-        why: ["", "Il tono non cambia quale versione viene recuperata.", "Un prompt più lungo non esclude automaticamente i documenti scaduti."],
-        questions: [
-          {
-            question: "2. Cosa passi all’operatore dopo il bot?",
-            options: ["Solo il numero della chiamata", "Motivo, dati verificati e punto da cui ripartire", "Solo l’ultima frase del cliente"],
-            correct: 1,
-            why: ["Il numero identifica il contatto ma non dice che lavoro è già stato fatto.", "", "L’ultima frase può omettere sia il problema iniziale sia i controlli svolti."]
-          },
-          {
-            question: "3. Come verifichi una nuova versione dell’agente?",
-            options: ["Ripeto solo il caso che funzionava in demo", "Confronto le risposte parola per parola", "Rieseguo casi normali e ambigui con esiti attesi"],
-            correct: 2,
-            why: ["Un unico caso non copre i comportamenti che possono peggiorare.", "Due formulazioni diverse possono rispettare lo stesso esito atteso.", ""]
-          }
-        ],
-        term: "Prove di regressione",
-        explanation: "Ripetere casi rappresentativi dopo una modifica aiuta a controllare che una versione nuova conservi i comportamenti attesi su fonti, contesto e azioni.",
-        takeaway: "Scegli una domanda di oggi, trasformala in una prova per un agente e condividila con il tuo team."
-      },
-      {
-        type: "finale", title: "Che cosa vorresti smettere di fare a mano?",
-        body: "Per Natale scegli un lavoro ripetitivo che ti piacerebbe alleggerire nel 2027. Magari è rincorrere lo stesso dato, ricopiare lo stesso ordine o cercare ogni volta il documento giusto. Buon Natale dai Partner del Cluster DCX!",
-        term: "Caso d’uso",
-        explanation: "Una buona proposta descrive chi fa il lavoro, come lo fa oggi, quale parte si ripete e come capire se un intervento ha aiutato.",
-        takeaway: "Proponi il caso con un esempio concreto e un risultato che puoi misurare. Anche una piccola idea vale.",
-        link: { label: "Proponi il tuo caso", url: "[URL MODULO]" }
+        "label": "Guarda l’episodio 2",
+        "url": "https://www.youtube.com/shorts/Itlui6xH5ZQ"
       }
-    ];
+    ]
+  },
+  {
+    "type": "progetto",
+    "title": "Gliel’ho appena spiegato",
+    "body": "Il cliente chiama, spiega il problema al voicebot e poi chiede un operatore. Se l’operatore riparte da «Mi dica», il cliente deve raccontare tutto da capo. In un contact center digitale il passaggio funziona solo se l’operatore sa già cosa è successo.",
+    "term": "Passaggio con contesto (Smart Handover)",
+    "explanation": "Quando il bot passa la chiamata a una persona, le passa anche il contesto: chi è il cliente, perché chiama e cosa è già stato fatto. L’operatore riprende da lì. Per il cliente resta un’unica conversazione.",
+    "takeaway": "Mettiti nei panni dell’operatore. Leggendo il contesto che ricevi, capisci in cinque secondi da dove ripartire?"
+  },
+  {
+    "type": "provatu",
+    "title": "30 secondi dal divano",
+    "body": "Oggi è festa, quindi niente PC. Apri Copilot sullo smartphone, scegli una mail lunga e chiedi: «Dimmi in tre righe cosa è stato deciso, da chi e per quando». Tempo totale: 30 secondi.",
+    "term": "Output strutturato",
+    "explanation": "Se chiedi campi precisi, come decisione, responsabile e scadenza, la risposta è più facile da controllare. E se un dato manca, si vede subito.",
+    "takeaway": "Controlla una riga con la mail originale. Se un dato manca, chiedi di scrivere «da confermare» invece di inventarlo."
+  },
+  {
+    "type": "mondo",
+    "title": "Conversazioni sotto esame",
+    "body": "Oggi alla Reply House di Torino c’è «Customer Conversations in the AI Era». Raccontiamo ai clienti Customer Conversation Harness e Contact Center Intelligence.",
+    "term": "Customer Conversation Harness",
+    "explanation": "È la base di Copilot Studio per costruire agenti che parlano con i clienti, in voce e in chat. Permette anche di provarli su conversazioni di test, per vedere dove sbagliano e se le correzioni funzionano.",
+    "takeaway": "Prova un dialogo completo, dalla prima domanda al passaggio all’operatore. Segna il punto in cui l’agente perde il filo.",
+    "link": {
+      "label": "La pagina dell’evento",
+      "url": "https://www.reply.com/cluster-reply-italy/it/customer-conversations-in-the-ai-era-event"
+    }
+  },
+  {
+    "type": "pillola",
+    "title": "L’esame a libro aperto",
+    "body": "Un cliente chiede quale policy vale. In archivio ci sono tre versioni: quella in vigore, una scaduta e una bozza. Se il modello legge quella sbagliata, ti darà una risposta perfetta… sulla policy sbagliata.",
+    "term": "RAG e metadati",
+    "explanation": "Con la RAG il sistema prima cerca i passaggi utili nei documenti, poi scrive la risposta: è un esame a libro aperto. I metadati, come versione e data di validità, servono a scegliere il libro giusto.",
+    "takeaway": "Metti in prova due versioni della stessa policy. Se arriva quella scaduta, sistema prima i filtri, poi le istruzioni."
+  },
+  {
+    "type": "provatu",
+    "title": "Il recap del venerdì",
+    "body": "È venerdì: chiedi a Copilot il recap della settimana. Copia questo prompt: «Guarda le mie mail, chat e riunioni di questa settimana. Dimmi: 1) le attività andate bene, 2) le sfide ancora aperte, 3) cosa mi aspetta la prossima settimana. Al massimo cinque punti per sezione.»",
+    "term": "Prompt strutturato",
+    "explanation": "Un buon prompt dice dove guardare, cosa cercare e come rispondere. Con «fammi un recap» ottieni un riassunto generico. Con tre sezioni chiare ottieni una lista che puoi usare lunedì.",
+    "takeaway": "Confronta il risultato con un semplice «fammi un recap della settimana». Poi salva il prompt migliore e riusalo ogni venerdì."
+  },
+  {
+    "type": "weekend",
+    "title": "Chi parla dalla nave?",
+    "body": "Quiz da divano. Come si chiama il computer di bordo che parla con l’equipaggio in «2001: Odissea nello spazio» di Stanley Kubrick (1968)?",
+    "options": [
+      "HAL 9000",
+      "R2-D2",
+      "Skynet"
+    ],
+    "correct": 0,
+    "why": [
+      "",
+      "R2-D2 è il droide di «Star Wars».",
+      "Skynet è l’AI di «Terminator»."
+    ],
+    "term": "Interfaccia vocale",
+    "explanation": "HAL 9000 parla con una voce calma e naturale. Il film pone una domanda ancora attuale: quanto ci fidiamo di una macchina solo perché parla bene?",
+    "takeaway": "Quando provi un voicebot, ascolta cosa dice, non solo come lo dice."
+  },
+  {
+    "type": "weekend",
+    "title": "ELIZA aveva già capito tutto?",
+    "body": "Nel 1966 Joseph Weizenbaum, al MIT, presenta ELIZA, considerato il primo chatbot. Usava regole semplici: riprendeva le parole dell’utente e gliele rigirava come domanda. Eppure molti pensavano che li capisse davvero.",
+    "term": "Effetto ELIZA",
+    "explanation": "È la tendenza a credere che un sistema capisca, solo perché il dialogo sembra umano.",
+    "takeaway": "Se una demo sembra empatica, mettila alla prova con una domanda concreta. La gentilezza da sola non basta."
+  },
+  {
+    "type": "progetto",
+    "title": "Tre sistemi, un solo ingresso",
+    "body": "Tre sistemi confluiranno in un’unica interfaccia, con sottoagenti specializzati dietro le quinte. Ma una richiesta può avere sfumature che rendono difficile capire subito l’intento o la situazione. L’orchestratore deve fare le domande giuste prima di scegliere a quale sottoagente affidarla.",
+    "term": "Orchestrazione di agenti",
+    "explanation": "L’orchestratore interpreta la richiesta e la indirizza al sottoagente più adatto. Quando l’intento è ambiguo, una domanda mirata aiuta a raccogliere le informazioni che mancano e a non scegliere a intuito.",
+    "takeaway": "Prova richieste simili che richiedono sottoagenti diversi. Definisci le domande che aiutano a distinguerle e verifica che l’instradamento segua le risposte."
+  },
+  {
+    "type": "mondo",
+    "title": "L’AI sul contact center che c’è già",
+    "body": "Non sempre un cliente vuole cambiare piattaforma di contact center. Con Contact Center Intelligence, Microsoft porta le sue funzioni AI anche su piattaforme di altri fornitori. Oggi è il tema della Partner Tech Community di Microsoft.",
+    "term": "Contact Center Intelligence (CCI)",
+    "explanation": "L’idea è semplice: invece di sostituire il contact center, gli si aggiunge l’AI. Per esempio strumenti per la qualità e l’analisi delle conversazioni.",
+    "takeaway": "Con il prossimo cliente che ha già un contact center, chiedi: «Cosa vi manca oggi?» Spesso la risposta è l’AI, non una piattaforma nuova."
+  },
+  {
+    "type": "pillola",
+    "title": "Un agente con le chiavi giuste",
+    "body": "«Può leggere il CRM» e «può chiudere un reclamo», in una demo, sembrano simili. Per chi gestisce il processo sono due permessi molto diversi.",
+    "term": "Minimo privilegio",
+    "explanation": "Un agente deve avere solo i permessi che gli servono. Separa ciò che legge, ciò che modifica e ciò che richiede una conferma. Servizi come Microsoft Agent 365 aiutano a governare tutti gli agenti da un unico punto.",
+    "takeaway": "Prendi un agente e fai tre colonne: cosa legge, cosa modifica, chi lo autorizza."
+  },
+  {
+    "type": "squadra",
+    "title": "Chi è un Forward Deployed Engineer?",
+    "body": "È un ruolo sempre più centrale nel mondo AI. Un FDE non aspetta i requisiti in ufficio: lavora accanto al cliente, capisce il processo e costruisce subito una soluzione da provare. Reply ha avviato un programma di certificazione dedicato.",
+    "term": "Forward Deployed Engineer (FDE)",
+    "explanation": "Unisce tre cose: conoscenza del processo del cliente, capacità di prototipare e competenza tecnica per arrivare in produzione. Dall’idea alla prova sul campo, senza passaggi di mano.",
+    "takeaway": "Pensa all’ultima volta che hai risolto un problema direttamente dal cliente. Quello è lo spirito FDE."
+  },
+  {
+    "type": "quiz",
+    "title": "Il KPI prima dei panettoni",
+    "body": "Un agente suggerisce articoli agli operatori del contact center. Il cliente chiede: «Ci fa risparmiare tempo?» Quale numero porti al prossimo incontro?",
+    "options": [
+      "Lunghezza media dei suggerimenti",
+      "Numero di suggerimenti al giorno",
+      "Tempo per trovare un articolo utile"
+    ],
+    "correct": 2,
+    "why": [
+      "Testi più lunghi non vogliono dire lavoro più veloce.",
+      "Tanti suggerimenti dicono che l’agente lavora, non che l’operatore risparmia tempo.",
+      ""
+    ],
+    "term": "KPI di processo",
+    "explanation": "Un buon KPI misura un risultato che conta per il lavoro. Qui conta il tempo tra la domanda del cliente e l’articolo giusto davanti all’operatore.",
+    "takeaway": "Misura il tempo prima e dopo su richieste simili. E chiedi agli operatori se l’articolo era davvero utile."
+  },
+  {
+    "type": "weekend",
+    "title": "Il modello più grande vince?",
+    "body": "Mito o realtà? «Per smistare cinque tipi di richieste serve sempre il modello più grande.» Nel dubbio, fateli provare tutti e due. 🎁",
+    "term": "Scelta del modello",
+    "explanation": "Mito. Per un compito semplice conta come il modello va sui tuoi casi reali. Un modello più piccolo può essere più veloce, costare meno e funzionare bene lo stesso.",
+    "takeaway": "Prova due modelli sugli stessi esempi, comprese le richieste ambigue. Poi scegli guardando qualità, tempi e costi."
+  },
+  {
+    "type": "weekend",
+    "title": "I regali? Chiedi a Copilot",
+    "body": "Ultima domenica prima di Natale. Fatti aiutare con i regali: «Ho cinque regali da fare con 150 euro in tutto. Ecco a chi sono e cosa gli piace. Proponimi un’idea per ciascuno e dividi il budget.»",
+    "term": "Vincoli nel prompt",
+    "explanation": "Budget, numero di persone e gusti sono vincoli. Più vincoli chiari dai, più la risposta è utile e meno devi correggere.",
+    "takeaway": "Se una proposta non ti convince, non ricominciare da capo: di’ cosa cambiare. «Il regalo per la zia costa troppo, trovami altro sotto i 20 euro.»"
+  },
+  {
+    "type": "progetto",
+    "title": "La migrazione ha sempre quel campo",
+    "body": "In una migrazione verso Dynamics 365 c’è sempre quel campo: nome quasi identico, regole diverse. L’AI ci ha proposto una prima mappatura. Poi, controllando valori e processi, abbiamo capito quali campi erano simili solo sulla carta.",
+    "term": "Mappatura dei campi (schema mapping)",
+    "explanation": "Dice quale campo di origine va in quale campo di destinazione, e come trasformarlo. La proposta dell’AI è un buon punto di partenza. Diventa una regola solo dopo la verifica.",
+    "takeaway": "Parti dal campo che tutti chiamano «quello speciale». Fai validare la proposta da chi lo usa ogni giorno."
+  },
+  {
+    "type": "pillola",
+    "title": "Stessa domanda, stessa prova",
+    "body": "Cambi il prompt e nella demo l’agente risponde meglio. Ma regge anche con una domanda ambigua? E se manca il documento giusto? Lo scopri solo rifacendo le stesse prove.",
+    "term": "Set di valutazione (eval set)",
+    "explanation": "È una lista di casi di prova, ognuno con il risultato atteso. L’AI può rispondere con parole diverse alla stessa domanda, e va bene. Conta che dato, fonte e azione siano giusti.",
+    "takeaway": "A ogni modifica rifai i casi principali, più di una volta. Includi sempre un caso facile, uno ambiguo e un’eccezione."
+  },
+  {
+    "type": "pillola",
+    "title": "Cosa vorresti smettere di fare a mano?",
+    "body": "Pensa a un lavoro ripetitivo che hai fatto almeno tre volte questa settimana. Rincorrere lo stesso dato, ricopiare lo stesso ordine, cercare sempre lo stesso documento. Ecco: è un ottimo candidato per il 2027.",
+    "term": "Caso d’uso",
+    "explanation": "Un buon caso d’uso si racconta in poche righe: chi fa il lavoro, come lo fa oggi, quale parte si ripete e come capiamo se l’AI ha aiutato.",
+    "takeaway": "Scrivilo in tre righe e portalo al tuo team al rientro. Anche una piccola idea vale."
+  },
+  {
+    "type": "quiz",
+    "title": "La Vigilia in tre domande",
+    "body": "Prima del panettone, tre domande su quello che abbiamo visto in questi giorni.",
+    "question": "1. L’agente cita la policy scaduta. Da dove parti?",
+    "options": [
+      "Dai metadati delle fonti",
+      "Dal tono della risposta",
+      "Dalla lunghezza del prompt"
+    ],
+    "correct": 0,
+    "why": [
+      "",
+      "Il tono non cambia quale documento viene letto.",
+      "Un prompt più lungo non esclude da solo i documenti scaduti."
+    ],
+    "questions": [
+      {
+        "question": "2. Il bot passa la chiamata all’operatore. Cosa gli passa?",
+        "options": [
+          "Solo il numero del cliente",
+          "Motivo, dati già verificati e punto da cui ripartire",
+          "Solo l’ultima frase del cliente"
+        ],
+        "correct": 1,
+        "why": [
+          "Il numero dice chi è il cliente, non cosa è già stato fatto.",
+          "",
+          "L’ultima frase non racconta il problema né le verifiche fatte."
+        ]
+      },
+      {
+        "question": "3. Come verifichi una nuova versione dell’agente?",
+        "options": [
+          "Ripeto solo il caso che funzionava in demo",
+          "Confronto le risposte parola per parola",
+          "Rifaccio casi facili e ambigui con risultati attesi"
+        ],
+        "correct": 2,
+        "why": [
+          "Un solo caso non dice se qualcos’altro è peggiorato.",
+          "Frasi diverse possono essere giuste allo stesso modo.",
+          ""
+        ]
+      }
+    ],
+    "term": "Test di regressione",
+    "explanation": "Dopo ogni modifica si rifanno le stesse prove. Così si controlla che la novità non abbia rotto quello che prima funzionava.",
+    "takeaway": "Prendi una domanda di oggi e trasformala in un caso di prova per un agente su cui lavori."
+  },
+  {
+    "type": "finale",
+    "title": "Buon Natale!",
+    "body": "Grazie per aver aperto con noi queste 25 caselle. E grazie soprattutto per tutto quello che avete costruito quest’anno, con i clienti e tra di voi.\nGodetevi le feste e le persone a cui volete bene. Ci rivediamo nel 2027, con tante idee nuove. 🎄\n\nBuon Natale!\nGiovanni, Sergio, Alessandro e Simone"
+  }
+];
 
     const doorOrder = [
       14, 3, 21, 8, 17,
@@ -519,6 +683,7 @@
     const readDays = loadProgress();
     let calendarDay = getCalendarDay();
     let activeDoor;
+    let openingDoor;
 
     function loadProgress() {
       try {
@@ -703,7 +868,7 @@
         caption.textContent = photo.label;
         const placeholder = document.createElement("span");
         placeholder.className = "photo-placeholder";
-        placeholder.textContent = "[FOTO DA INSERIRE]";
+        placeholder.textContent = "Immagine non disponibile";
         const href = resolvedLink(photo.url, true);
         if (href) {
           const image = document.createElement("img");
@@ -732,7 +897,7 @@
         "Torna il " + day + " dicembre per scoprire cosa c’è dentro." : story.body;
       quiz.replaceChildren();
       const hasQuiz = !locked && Boolean(story.options);
-      learning.hidden = locked || hasQuiz;
+      learning.hidden = locked || hasQuiz || !story.term;
       document.querySelector("#term").textContent = locked ? "" : story.term;
       document.querySelector("#explanation").textContent = locked ? "" : story.explanation;
       document.querySelector("#takeaway").textContent = locked ? "" : story.takeaway;
@@ -762,6 +927,22 @@
       if (!locked) trackOpen(day, story.type);
     }
 
+    function openDoor(day, story, button) {
+      if (openingDoor) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        showDoor(day, story, button);
+        return;
+      }
+
+      openingDoor = button;
+      button.classList.add("is-opening");
+      window.setTimeout(() => {
+        button.classList.remove("is-opening");
+        openingDoor = undefined;
+        showDoor(day, story, button);
+      }, 900);
+    }
+
     document.querySelector("#close-detail").addEventListener("click", () => dialog.close());
     dialog.addEventListener("close", () => {
       if (dialog.open) return;
@@ -785,6 +966,7 @@
       button.type = "button";
       button.className = "tile";
       button.dataset.type = story.type;
+      button.dataset.openingEffect = openingEffects[(day - 1) % openingEffects.length];
       button.setAttribute("aria-haspopup", "dialog");
       button.innerHTML = '<span class="tile-top"><span class="day"></span>' +
         '<span class="tile-icon" aria-hidden="true">' + iconMarkup(categories[story.type].icon) + '</span></span>' +
@@ -792,7 +974,7 @@
         '<span class="opened-icon" aria-hidden="true" hidden>' + iconMarkup("check") + '</span>' +
         '<span class="lock-icon" aria-hidden="true" hidden>' + iconMarkup("lock") + '</span></span>';
       button.querySelector(".day").textContent = String(day).padStart(2, "0");
-      button.addEventListener("click", () => showDoor(day, story, button));
+      button.addEventListener("click", () => openDoor(day, story, button));
       item.append(button);
       doors.append(item);
     }
